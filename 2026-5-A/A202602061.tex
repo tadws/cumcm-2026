@@ -1,0 +1,741 @@
+% !TEX program = xelatex
+% !TEX encoding = UTF-8
+% ============================================================
+%  长江十年禁渔的生态动力学建模与多维度评估
+%  基于非线性食物链模型的数值分析
+%  排版: XeLaTeX | 文档类: ctexart (中文支持)
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ---------- 页面设置 ----------
+\usepackage[top=2.0cm, bottom=2.0cm, left=2.0cm, right=2.0cm]{geometry}
+
+% ---------- 数学与公式 ----------
+\usepackage{amsmath,amssymb,amsfonts}
+
+% ---------- 图表 ----------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+
+% ---------- 交叉引用 ----------
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\usepackage{cleveref}
+
+% ---------- 列表 ----------
+\usepackage{enumitem}
+
+% ---------- 颜色 ----------
+\usepackage{xcolor}
+% ---------- 代码列表 ----------
+\usepackage{listings}
+\usepackage{upquote}
+\lstset{
+    basicstyle=\small\ttfamily,
+    breaklines=true,
+    breakatwhitespace=false,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=5pt,
+    frame=single,
+    framesep=3pt,
+    xleftmargin=2em,
+    xrightmargin=2em,
+    tabsize=4,
+    showstringspaces=false,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    extendedchars=true,
+    literate={á}{{\'a}}1 {à}{{\`a}}1 {é}{{\'e}}1 {è}{{\`e}}1,
+}
+
+% ---------- 超链接设置 ----------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+% ---------- 标题格式 ----------
+\ctexset{
+    section = {
+        format = {\heiti\zihao{3}\centering},
+        aftername = {\quad},
+        beforeskip = {12pt},
+        afterskip = {6pt}
+    },
+    subsection = {
+        format = {\heiti\zihao{4}},
+        aftername = {\quad},
+        beforeskip = {8pt},
+        afterskip = {4pt}
+    },
+    subsubsection = {
+        format = {\heiti\zihao{-4}},
+        aftername = {\quad},
+        beforeskip = {6pt},
+        afterskip = {3pt}
+    }
+}
+
+% ---------- 自定义命令 ----------
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\pfrac}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\ddt}[1]{\frac{d#1}{dt}}
+
+\begin{document}
+
+% ============================================================
+%  标题页
+% ============================================================
+\title{\vspace{-1.5cm}\textbf{长江十年禁渔的生态动力学建模与多维度评估}\\
+    \large ——基于渐进式非线性食物链模型的数值分析}
+
+\date{}
+\maketitle
+\pagestyle{plain}
+
+% ============================================================
+%  摘要
+% ============================================================
+\begin{abstract}
+\noindent 长江十年禁渔（2021--2030）是我国重要的流域性渔业资源保护与生态修复政策，定量评估其生态效应对于政策优化具有重要科学价值。本文构建了一套渐进式非线性常微分方程（ODE）食物链模型，从双物种基线系统逐步扩展至四物种耦合系统，分析禁渔对长江生态系统的多维度影响。
+
+在模型构建方面，采用Gilpin-Ayala非线性增长刻画密度制约的灵活曲率、Holling-III型功能响应描述捕食者学习效应、Allee效应因子解释顶级捕食者低密度困境。模型参数主要参考题目背景、农业农村部已公开资料、长江江豚科学考察公开结果及相关生态学文献中的典型量级设定。对于缺乏直接观测的捕食、竞争、污染响应和修复增益参数，本文采用情景假设，并通过灵敏度分析和多情景比较检验结论的稳健性。
+
+数值模拟主要发现：(1)~在设定参数下，禁渔后中级鱼类功能群明显恢复，恢复方向与近年公开资料反映的鱼类资源回升趋势一致；(2)~顶级捕食者受低内禀增长率、食物链传递滞后和Allee效应影响，恢复呈现数十年尺度滞后，禁渔需长期坚持并可能需延长；(3)~在本文基准参数下，系统对应平衡点局部渐近稳定（Jacobian最大实部$<0$），高浑浊参数情景下可能出现周期振荡与稳态转换风险；(4)~在本文设定的污染与入侵复合压力情景下，模型内部相对生态健康评分较基线明显下降，表明单靠禁渔不足以修复受多重压力影响的生态系统，需协同推进污染治理与入侵物种防控。
+
+模型通过单参数扰动灵敏度分析（$\pm30\%$）、多情景设计和保守参数假设三重策略管理不确定性。结果表明，禁渔对中级鱼类资源恢复具有显著正效应，但顶级保护物种受低繁殖率、栖息地阻隔和Allee效应影响，恢复存在明显滞后；污染与外来入侵会显著削弱禁渔收益。因此，长江生态修复应采取禁渔保护、污染治理、栖息地连通和入侵物种防控协同推进的综合策略。
+
+\vspace{0.3cm}
+\noindent\textbf{关键词：}长江禁渔；生态动力学模型；Gilpin-Ayala增长；Allee效应；营养级联；稳定性分析；生态系统恢复
+\end{abstract}
+
+\newpage
+
+% ============================================================
+%  1. 问题重述
+% ============================================================
+\section{问题重述}
+
+长江是世界第三长河，流域内分布有400余种鱼类，是全球淡水生物多样性热点区域。长江江豚（\textit{Neophocaena asiaeorientalis}）和中华鲟（\textit{Acipenser sinensis}）等标志性物种的种群状况长期受到关注。然而，过去数十年间，过度捕捞、葛洲坝与三峡大坝阻断洄游通道、工业废水排放和塑料污染等人类活动已对长江渔业资源与水生生物多样性造成显著影响，相关趋势在农业农村部年度公报及多项长江生态研究中已有记录\citep{mara2024,xiong2026}。
+
+作为响应，中国政府自2021年1月1日起实施长江十年禁渔（2021--2030），覆盖干流、重要支流及通江湖泊。截至2026年初，公开数据显示四大家鱼卵苗资源量恢复至禁渔前约1.8倍，长江江豚科考种群数量约1240头（较禁渔前增加约18\%），中华鲟在宜昌江段仍保有3处产卵场但自然繁殖仍极度濒危。禁渔已初步显现成效，但恢复趋势存在显著的物种差异和时空异质性。
+
+与此同时，新的生态风险正在浮现：草海等浅水湖泊出现"秃海"化趋势（沉水植物大面积消亡，稳态转换风险上升）；鳄雀鳝、罗非鱼、巴西龟等外来入侵物种在长江流域的记录频率增加，对本土鱼类构成捕食与竞争双重威胁。定量评估禁渔的生态效应面临三重核心挑战：(1)~生态系统的高度非线性——营养级联效应、密度制约和Allee效应交织，线性外推不可靠；(2)~观测数据的时间滞后与空间异质性——禁渔仅实施5年余，物种代际较长的顶级捕食者的响应尚未充分显现；(3)~多重压力源（工业污染、塑料污染、入侵物种）与禁渔效应的交互作用难以通过观测数据直接分离。
+
+原竞赛题目要求围绕以下五个方面建立数学模型：(1)~分析禁渔政策对水浮植物、浮游动物及四大家鱼的影响；(2)~评估中华鲟和长江江豚等珍稀物种的恢复前景；(3)~建立鱼类食物链模型分析禁渔效果；(4)~构建三级食物链模型分析稳定性并预测混沌可能性；(5)~综合评估工业废水、塑料污染和入侵物种对禁渔效果的影响。本文通过构建一套渐进式非线性常微分方程食物链模型，系统回应上述问题。
+
+% ============================================================
+%  2. 问题分析
+% ============================================================
+\section{问题分析}
+
+原竞赛题目包含五个递进子问题，本文通过构建对应的五个ODE模型逐一回应，建模思路如下。
+
+\textbf{子问题1（浮游动植物与四大家鱼）：}原题要求分析禁渔政策对水浮植物、浮游动物和长江四大家鱼的影响。本文将水浮植物与浮游动物聚合为\textbf{基础营养级功能群$X$}，将四大家鱼（青鱼、草鱼、鲢、鳙）及刀鲚等经济鱼类聚合为\textbf{中级营养级功能群$Y$}。二者通过Holling-III型捕食关系耦合，并引入浑浊反馈项$\gamma X Y^2$刻画底栖鱼类扰动悬浮物对光合作用的抑制。禁渔机制通过捕捞死亡率$\mu:0.30\to 0$实现。该双物种模型（Q1）是整个模型体系的基线。
+
+\textbf{子问题2（中华鲟与长江江豚）：}原题要求评估中华鲟和长江江豚等珍稀物种的恢复前景，需考虑各自繁殖特征和洄游习惯。本文引入\textbf{高营养级保护物种功能群$Z$}，以长江江豚等高营养级、低繁殖率的保护物种为代表，核心创新为Allee效应因子$(Z/A_Z-1)$——当种群密度低于阈值$A_Z$时自身增长项由正转负，从数学上解释为何顶级捕食者难以从极低密度自我恢复。中华鲟因洄游繁殖和产卵场受阻等特殊机制，不直接参与$Z$的参数标定，仅在讨论中作为恢复困难物种类比。该捕食者-猎物模型（Q2）聚焦$Y$-$Z$耦合，独立分析Allee恢复动力学。
+
+\textbf{子问题3（鱼类食物链模型）：}原题要求建立鱼类食物链模型分析禁渔效果。本文将子问题1和子问题2整合为完整的\textbf{三级食物链模型（Q3）}——$X$（基础营养级）$\to Y$（中级消费者）$\to Z$（顶级捕食者）。进一步引入两个系统层面评估指标：恢复力$R(t)$（系统接近参考平衡态的归一化程度）和脆弱性$V(t)$（各物种变异系数的滑动均值），提供超越单一物种趋势的宏观评估。
+
+\textbf{子问题4（稳定性与混沌预测）：}原题要求构建三级食物链模型分析系统稳定性并预测混沌可能性。本文通过求解$\mathbf{F}(\mathbf{x}^*)=0$获取平衡点，计算Jacobian矩阵特征值判定局部渐近稳定性（$\max(\text{Re}(\lambda))<0\Rightarrow$局部渐近稳定），并在参数空间进行系统扫描识别可能导致稳定性转换的参数区域。该稳定性分析模型（Q4）为禁渔后生态系统的动力学性质提供数学判据。
+
+\textbf{子问题5（人类活动综合影响）：}原题要求综合评估工业废水、塑料污染和入侵物种对禁渔效果的影响。本文构建\textbf{四物种耦合模型（Q5）}，引入动态环境容纳量$K(t)=K_0\cdot\psi(t)\cdot P_1(\delta_1)\cdot P_2(\delta_2)$（禁渔修复增益$\times$工业污染压缩$\times$塑料污染压缩），并增加\textbf{外来入侵物种功能群$W$}（可代表鳄雀鳝、罗非鱼、巴西龟等），通过资源竞争和捕食两条路径影响本土$Y$。四情景设计（基线/仅污染/仅入侵/复合压力）直接回应"禁渔是否足够"这一政策核心问题。
+
+五个模型的递进关系为：\textbf{双物种基线$\to$捕食者-猎物Allee耦合$\to$三级营养级联$\to$稳定性分析$\to$多压力源综合}，每一阶段均以前一阶段的发现为基础，逐步逼近真实生态系统的复杂性。
+
+% ============================================================
+%  3. 模型假设
+% ============================================================
+\section{模型假设}
+
+为将复杂的长江生态系统转化为可分析的数学模型，本文引入以下核心简化假设：
+
+\begin{enumerate}[label=\textbf{假设\arabic*}, itemsep=5pt, topsep=4pt]
+    \item \textbf{功能群聚合假设：}将数百种水生生物按营养位置聚合为$X$（基础营养级）、$Y$（中级消费者）、$Z$（顶级捕食者，以长江江豚等高营养级物种为代表）、$W$（外来入侵物种）四个功能群。\textit{合理性：}功能群建模是生态学中对高多样性系统的标准简化方法。中华鲟由于洄游繁殖和产卵场受阻等特殊机制，不直接参与$Z$的参数标定，仅在讨论中作为恢复困难物种类比讨论。
+    \item \textbf{空间均质性假设：}模型使用集总参数代表长江全流域均值，不显式刻画三峡库区（极贫营养）、中下游干流、通江湖泊（富营养化）等河段间差异。\textit{合理性：}全流域均值模型适合政策层面的初步评估；空间显式化被列为后续研究优先方向。
+    \item \textbf{确定性动力学假设：}使用ODE系统而非随机微分方程，忽略环境随机波动和种群统计随机性。\textit{合理性：}在大时空尺度（10--30年，全流域）上，确定性趋势主导长期恢复信号。对于中华鲟等极小种群（$<$50尾），随机灭绝风险需通过种群生存力分析（PVA）另行评估。
+    \item \textbf{Gilpin-Ayala增长假设：}所有物种种群增长遵循GA非线性增长，形状参数$\theta$允许偏离Logistic。\textit{合理性：}长江鱼类密度制约证据尚不足以支持特定$\theta$值，默认$\theta=1$退化为Logistic，同时通过灵敏度分析覆盖$\theta\in[0.5,2.5]$。
+    \item \textbf{Holling-III捕食假设：}捕食过程采用III型（S形）功能响应，反映捕食者在低猎物密度时的学习效应和搜索图像形成。\textit{合理性：}III型响应常用于描述具有学习、猎物转换或低密度避难效应的捕食过程，可作为江豚等捕食者捕食鱼类的机制近似，比II型更适用于猎物密度波动大的系统。
+    \item \textbf{Allee阈值假设：}$Z$的Allee阈值$A_Z=2.0$为标准化尺度下的情景阈值，用于表示顶级捕食者在低密度下可能存在的恢复困难，参考群居性顶级捕食者的Allee效应机制设定。\textit{合理性：}Allee效应在部分群居性或低密度受限的顶级捕食者中已有报道（如狼群、虎鲸等）。长江江豚具有群体活动和低繁殖率等特征，可能存在低密度恢复困难。该参数通过灵敏度分析考察其影响，精确值需通过种群生存力分析（PVA）进一步验证。
+    \item \textbf{参数时不变假设：}除显式建模的$K(t)$动态外，其余参数（如$r$、$\alpha$、$b$）在模拟时段内取常数值。\textit{合理性：}10--50年尺度内，在无重大环境突变条件下，物种内在属性变化有限。环境趋势（如气候变暖对$K$的长期影响）超出本研究范围。
+    \item \textbf{捕捞死亡率瞬时归零假设：}$\mu$在$t=0$（对应2021年1月1日）从0.30瞬时降至0。\textit{合理性：}禁渔实施后执法强度明显提高，过渡期残余偷捕对十年尺度恢复轨迹影响有限。
+\end{enumerate}
+
+% ============================================================
+%  4. 符号说明
+% ============================================================
+\section{符号说明}
+
+本文涉及的主要符号如表\ref{tab:symbols}所示。主要参数表（42个主要参数）见附录A及配套文档\texttt{PARAMETER\_REFERENCE}。
+
+\begin{table}[H]
+\centering
+\caption{主要符号说明}
+\label{tab:symbols}
+\begin{tabular}{ccp{6cm}l}
+    \toprule[1.5pt]
+    符号 & 类型 & 含义 & 单位 \\
+    \midrule[1pt]
+    \multicolumn{4}{c}{\textbf{状态变量}} \\
+    $X(t)$ & 变量 & 基础营养级生物量（浮游植物、水草、浮游动物） & 标准化单位 \\
+    $Y(t)$ & 变量 & 中级营养级生物量（四大家鱼等经济鱼类） & 标准化单位 \\
+    $Z(t)$ & 变量 & 高营养级保护物种功能群（以长江江豚等为代表） & 标准化单位 \\
+    $W(t)$ & 变量 & 外来入侵物种生物量 & 标准化单位 \\
+    $R(t)$ & 指标 & 系统恢复力指数 & [0,1]无量纲 \\
+    $V(t)$ & 指标 & 系统脆弱性指数 & $\ge 0$，无量纲 \\
+    \midrule[1pt]
+    \multicolumn{4}{c}{\textbf{核心参数}} \\
+    $r_X, r_Y, r_Z, r_W$ & 参数 & 各营养级内禀增长率 & $\text{yr}^{-1}$ \\
+    $K_X, K_Y, K_Z, K_W$ & 参数 & 各营养级环境容纳量（基准值） & 标准化单位 \\
+    $\theta_X, \theta_Y, \theta_Z, \theta_W$ & 参数 & GA增长形状参数 & 无量纲 \\
+    $\alpha_X, \alpha_Y, \alpha_{WY}$ & 参数 & 最大捕食率 & $\text{yr}^{-1}$ \\
+    $b_X, b_Y, b_{WY}$ & 参数 & 半饱和常数 & 标准化单位 \\
+    $\mu$ & 参数 & 捕捞死亡率（禁渔前0.30，禁渔后0） & $\text{yr}^{-1}$ \\
+    $A_Z$ & 参数 & Allee效应阈值 & 标准化单位 \\
+    $\xi_Y, \xi_Z$ & 参数 & 同化效率 & 无量纲 \\
+    $d_Z$ & 参数 & $Z$的自然死亡率 & $\text{yr}^{-1}$ \\
+    $\gamma$ & 参数 & 浑浊反馈系数 & $(\text{标准化单位})^{-2}\cdot\text{yr}^{-1}$ \\
+    $k$ & 参数 & 修复增益系数 & 无量纲 \\
+    \midrule[1pt]
+    \multicolumn{4}{c}{\textbf{环境参数（Q5）}} \\
+    $\psi(t)$ & 函数 & 禁渔修复函数 & 无量纲 \\
+    $P_1, P_2$ & 函数 & 工业污染、塑料污染压缩函数 & [0,1]无量纲 \\
+    $\delta_1, \delta_2$ & 参数 & 工业污染、塑料污染强度 & [0,1]无量纲 \\
+    $\lambda_1, \lambda_2$ & 参数 & 污染敏感系数 & 无量纲 \\
+    $c_{YW}$ & 参数 & $Y$-$W$种间竞争系数 & $(\text{标准化单位})^{-1}\cdot\text{yr}^{-1}$ \\
+    \bottomrule[1.5pt]
+\end{tabular}
+\end{table}
+
+% ============================================================
+%  5. 模型建立与求解
+% ============================================================
+\section{模型建立与求解}
+
+\subsection{基础生态函数}
+
+全部五个模型共用以下三个核心生态函数。
+
+\textbf{Gilpin-Ayala非线性增长。}替代传统Logistic增长，以形状参数$\theta$灵活刻画密度依赖的曲率形态：
+\begin{equation}
+    G(x; r, K, \theta) = r x \left[1 - \left(\frac{x}{K}\right)^{\theta}\right]
+    \label{eq:ga}
+\end{equation}
+其中$r$为内禀增长率，$K$为环境容纳量。$\theta=1$退化为经典Logistic增长；$\theta>1$反映近$K$处更强的密度制约（适用于资源竞争激烈的物种）；$\theta<1$则相反（适用于先锋物种）。
+
+\textbf{Holling-III型功能响应。}反映捕食者在低猎物密度时的学习效应和搜索图像形成，S形曲线在低密度区捕食率加速上升：
+\begin{equation}
+    \Phi(x; \alpha, b) = \frac{\alpha x^2}{b^2 + x^2}
+    \label{eq:h3}
+\end{equation}
+其中$\alpha$为最大捕食率，$b$为半饱和常数（猎物密度为$b$时捕食率为$\alpha/2$）。
+
+\textbf{Allee效应因子。}刻画顶级捕食者在低密度时的正密度依赖——配偶相遇概率与合作狩猎效率随种群密度下降而非线性降低：
+\begin{equation}
+    A(z; A_Z) = \frac{z}{A_Z} - 1
+    \label{eq:allee}
+\end{equation}
+当$z < A_Z$时该因子为负，$Z$的自身增长项由正转负，种群恢复更依赖食物资源增加和外部保护条件；若摄食收益不足以抵消负增长和死亡项，则可能继续衰退。
+
+\subsection{模型一（Q1）：双物种基线模型}
+
+\subsubsection{模型方程}
+
+模型一建立基础营养级$X(t)$与中级营养级$Y(t)$的耦合系统，是后续所有模型的起点：
+
+\begin{align}
+    \ddt{X} &= r_X X \left[1 - \left(\frac{X}{K_X}\right)^{\theta_X}\right]
+              - \frac{\alpha_X X^2}{b_X^2 + X^2} Y
+              - \gamma X Y^2 \label{eq:q1x} \\
+    \ddt{Y} &= r_Y Y \left[1 - \left(\frac{Y}{K_Y}\right)^{\theta_Y}\right]
+              + \xi_Y \frac{\alpha_X X^2}{b_X^2 + X^2} Y
+              - \mu Y \label{eq:q1y}
+\end{align}
+
+方程\eqref{eq:q1x}右侧三项分别对应：GA自增长、被$Y$捕食的损失（Holling-III功能响应）、浑浊反馈项（底栖鱼类扰动悬浮物$\propto Y^2$抑制光合作用）。方程\eqref{eq:q1y}右侧：GA自增长、摄食$X$的转化收益、捕捞死亡。禁渔机制通过捕捞死亡率$\mu$从0.30切换至0实现。
+
+\subsubsection{参数取值}
+
+\begin{table}[H]
+\centering
+\caption{模型一关键参数}
+\label{tab:q1params}
+\begin{tabular}{cccp{5cm}c}
+    \toprule[1.5pt]
+    参数 & 基准值 & 单位 & 设定依据 & 依据类型 \\
+    \midrule[1pt]
+    $r_X$ & 0.80 & $\text{yr}^{-1}$ & 浮游植物高周转率（特征时间$\sim$1.25年） & B \\
+    $r_Y$ & 0.45 & $\text{yr}^{-1}$ & 四大家鱼卵苗回升趋势及鱼类典型增长率 & B \\
+    $K_X$ & 120.0 & 标准化 & 基础营养级典型相对尺度设定 & B \\
+    $K_Y$ & 100.0 & 标准化 & 禁渔后中级鱼类潜在恢复水平尺度设定 & B \\
+    $\theta_X$ & 1.2 & 无量纲 & GA模型常规取值（灵敏度覆盖$\theta\in[0.5,2.5]$） & C \\
+    $\theta_Y$ & 1.0 & 无量纲 & 默认Logistic，保守假设 & C \\
+    $\alpha_X$ & 0.35 & $\text{yr}^{-1}$ & Holling-III功能响应典型值 & C \\
+    $b_X$ & 50.0 & 标准化 & Holling-III半饱和常数（约0.4$\times K_X$） & C \\
+    $\xi_Y$ & 0.12 & 无量纲 & 典型生态效率$\sim$12\% & B \\
+    $\gamma$ & $2\times10^{-6}$ & 见符号表 & 基于河口SSC-浊度关系间接推导 & C \\
+    $\mu$ & 0/0.30 & $\text{yr}^{-1}$ & 禁渔前较强捕捞压力的情景参数，参考刀鲚等经济鱼类资源恢复研究中的捕捞压力背景设定\citep{luo2025} & B/C \\
+    \bottomrule[1.5pt]
+\end{tabular}
+\end{table}
+
+\subsubsection{数值求解与结果}
+
+采用\texttt{scipy.integrate.solve\_ivp}（RK45方法，$\text{rtol}=10^{-8}$, $\text{atol}=10^{-10}$）在$t\in[0,12]$年区间求解。初始条件$X_0=200.0$, $Y_0=30.0$。
+
+\textbf{结果分析：}禁渔后（$\mu=0$），$Y$从30.0恢复至约105.4（增幅超2倍），与近年公开资料中鱼类资源回升趋势一致。$X$因捕食压力增加从200.0降至约74.7——体现了营养级联机制。系统约在第7--8年达新平衡态。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{A202602061_支撑材料/results/final_figures/q1_fishing_ban_comparison.png}
+    \caption{禁渔前后$Y(t)$轨迹对比。禁渔后$Y$显著恢复（增幅超2倍），禁渔效应在第3年后加速显现。}
+    \label{fig:q1_ban}
+\end{figure}
+
+\subsection{模型二（Q2）：Allee效应捕食者-猎物模型}
+
+\subsubsection{模型方程}
+
+模型二聚焦中级营养级$Y(t)$与高营养级保护物种功能群$Z(t)$（以长江江豚等为代表）的捕食者-猎物耦合，核心创新为引入Allee效应：
+
+\begin{align}
+    \ddt{Y} &= r_Y Y \left[1 - \left(\frac{Y}{K_Y}\right)^{\theta_Y}\right]
+              - \frac{\alpha_Y Y^2}{b_Y^2 + Y^2} Z \label{eq:q2y} \\
+    \ddt{Z} &= r_Z Z \left(\frac{Z}{A_Z} - 1\right) \left[1 - \left(\frac{Z}{K_Z}\right)^{\theta_Z}\right]
+              + \xi_Z \frac{\alpha_Y Y^2}{b_Y^2 + Y^2} Z
+              - d_Z Z \label{eq:q2z}
+\end{align}
+
+方程\eqref{eq:q2y}中$Y$无捕捞项（禁渔后$\mu=0$），仅受$Z$的捕食压力。方程\eqref{eq:q2z}右侧三项：含Allee因子的GA增长（$Z<A_Z$时变为负增长）、摄食$Y$的转化收益、自然死亡。Allee因子$(Z/A_Z-1)$使低密度种群存在"越少越难恢复"的风险。
+
+\subsubsection{关键参数}
+
+$r_Z=0.04$ $\text{yr}^{-1}$（参考长江江豚等大型水生哺乳动物低繁殖率、恢复缓慢的生态特征设定）；$A_Z=2.0$（标准化尺度下的情景阈值）；$d_Z=0.02$ $\text{yr}^{-1}$（由$r_Z$、Allee因子与捕食增益共同约束，确保$Z$净增长约3.8\%/yr）；$\alpha_Y=0.55$, $b_Y=45.0$（Holling-III参数）。
+
+\subsubsection{数值求解与结果}
+
+求解区间$t\in[0,30]$年，初始条件$Y_0=30.0$, $Z_0=1.8 < A_Z=2.0$（模拟高营养级保护物种功能群处于低密度恢复困难的初始状态）。
+
+\textbf{结果分析：}$Z_0=1.8<A_Z=2.0$使系统初始处于Allee困境，$Z$先降至最低点1.783（$t\approx1.9$年），在本文情景参数下约十余年才穿越Allee阈值，30年后$Z/K_Z$仅30.4\%。该结果与长江江豚止跌回升但仍需长期保护的公开认识一致，中华鲟等珍稀物种作为恢复困难的类比背景。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{A202602061_支撑材料/results/final_figures/q0_framework_diagram.png}
+    \caption{模型框架图。展示$X\to Y\to Z$食物链结构、$W$入侵物种的捕食与竞争双重路径、Gilpin-Ayala增长、Holling-III捕食、Allee效应及动态$K(t)$等核心机制。四情景设计（基线/仅污染/仅入侵/复合压力）用于评估禁渔政策的充分性。}
+    \label{fig:framework}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{A202602061_支撑材料/results/final_figures/q2_allee_recovery_curve.png}
+    \caption{$Z(t)$ Allee恢复曲线。$Z_0=1.8<A_Z=2.0$使系统初始处于Allee困境，在本文情景参数下约十余年穿越阈值后加速恢复，但30年后仅达$K_Z$的约30\%。}
+    \label{fig:q2_allee}
+\end{figure}
+
+\subsection{模型三（Q3）：三级食物链与恢复力}
+
+\subsubsection{模型方程}
+
+模型三整合$X$、$Y$、$Z$形成完整三级食物链。$X$方程同\eqref{eq:q1x}（禁渔后$\mu=0$），$Y$方程增加$Z$捕食项，$Z$方程同\eqref{eq:q2z}。完整的$Y$方程为：
+
+\begin{equation}
+    \ddt{Y} = r_Y Y \left[1 - \left(\frac{Y}{K_Y}\right)^{\theta_Y}\right]
+              + \xi_Y \frac{\alpha_X X^2}{b_X^2 + X^2} Y
+              - \frac{\alpha_Y Y^2}{b_Y^2 + Y^2} Z
+    \label{eq:q3y}
+\end{equation}
+
+引入两个系统层面评估指标：
+\begin{equation}
+    R(t) = R_{\text{sat}} - (R_{\text{sat}} - R_0)e^{-\lambda t},\quad
+    V(t) = w_1 r_Z(t) + w_2\bigl(1 - C(t)\bigr) + w_3 P(t)
+    \label{eq:RV}
+\end{equation}
+其中$R(t)$为恢复力指数（参数化指数饱和曲线，$R_0=0.15$为初始恢复力，$R_{\text{sat}}=0.90$为饱和恢复力，$\lambda=0.08$为恢复速率）；$V(t)$为脆弱性指数，由三组件加权构成：$r_Z(t)=\max\{0,\,1-Z(t)/A_Z\}$为$Z$濒危风险，$C(t)$为食物网归一化连接度（基于$X\to Y$和$Y\to Z$的Holling-III功能响应均值），$P(t)$为扰动压力（捕捞强度与浑浊度联合效应），权重$\{w_1,w_2,w_3\}=\{0.45,0.30,0.25\}$。
+
+\subsubsection{数值求解与结果}
+
+\textbf{结果分析：}$Z$的缓慢恢复通过捕食链路间接减轻$X$的捕食压力，体现了完整的营养级联传递机制。恢复力$R(t)$从0.15增至0.90，脆弱性$V(t)$同步下降，但$Z$的恢复滞后于$X$和$Y$约15--20年，凸显顶级捕食者的脆弱性。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{A202602061_支撑材料/results/final_figures/q3_three_trophic_time_series.png}
+    \caption{X-Y-Z三级食物链时间序列。$X$受$Y$捕食压制下降，$Y$因禁渔+摄食$X$增长，$Z$滞后缓慢恢复。完整的营养级联清晰可见。}
+    \label{fig:q3_ts}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{A202602061_支撑材料/results/final_figures/q3_resilience_vulnerability.png}
+    \caption{恢复力$R(t)$与脆弱性$V(t)$。$R(t)$从初始0.15逐步增至0.90，$V(t)$从初始0.31降至0.08，表明系统逐步接近本文定义的参考平衡态。}
+    \label{fig:q3_rv}
+\end{figure}
+
+\subsection{模型四（Q4）：稳定性分析}
+
+\subsubsection{Jacobian矩阵与特征值分析}
+
+对三级食物链系统进行非线性动力学分析。Jacobian矩阵为：
+
+\begin{equation}
+    J = \begin{bmatrix}
+        \pfrac{F}{X} & \pfrac{F}{Y} & 0 \\
+        \pfrac{G}{X} & \pfrac{G}{Y} & \pfrac{G}{Z} \\
+        0 & \pfrac{H}{Y} & \pfrac{H}{Z}
+    \end{bmatrix}
+    \label{eq:jacobian}
+\end{equation}
+其中$J[1,3]=J[3,1]=0$反映$X$与$Z$无直接相互作用（仅通过$Y$间接耦合）。平衡点$\mathbf{x}^*$通过\texttt{scipy.optimize.fsolve}求解$\mathbf{F}(\mathbf{x}^*)=0$获得。稳定性由$J(\mathbf{x}^*)$的特征值判定：$\max(\text{Re}(\lambda))<0\Rightarrow$局部渐近稳定。对于振荡系统，采用轨迹重心法——取数值轨迹后半段均值点处的Jacobian作为辅助诊断，并结合时间序列、相平面和功率谱结果判断振荡特征；严格的极限环稳定性仍需Floquet分析进一步验证。
+
+\subsubsection{数值求解与结果}
+
+正常禁渔条件下，稳定平衡点$X^*\approx78$, $Y^*\approx96$, $Z^*\approx11$，Jacobian特征值最大实部$\max(\text{Re}(\lambda))=-0.3070<0$，表明基准参数下系统在该平衡点附近局部渐近稳定。
+
+\textbf{结果分析：}在本文基准参数下，正常禁渔情景对应的平衡点具有局部渐近稳定性（\textbf{不支持混沌预测}）。$\theta\in[0.5,2.5]$全区间扫描显示稳定性结论鲁棒。然而，极端浑浊条件下（$\gamma$增大约一个数量级以上），数值模拟显示系统可能由稳定收敛转为持续振荡，提示存在Hopf型振荡或稳定性转换风险——这与Yang et al. (2024)\citep{yang2024}报道的草海稳态转换现象具有定性相似性。该临界$\gamma$值为模型理论推演结果，其精确位置需实测数据进一步约束。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{A202602061_支撑材料/results/final_figures/q4_eigenvalue_analysis.png}
+    \caption{Jacobian特征值复平面分布。所有特征值实部$<0$，表明基准平衡点处系统局部渐近稳定。}
+    \label{fig:q4_eig}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{A202602061_支撑材料/results/final_figures/q4_bifurcation_analysis.png}
+    \caption{$\gamma$（浑浊系数）分岔扫描。在高浑浊参数区域数值模拟显示系统从稳定焦点过渡至持续周期振荡，提示可能存在 Hopf 型稳定性转换迹象（未做严格分岔验证）。}
+    \label{fig:q4_bif}
+\end{figure}
+
+\subsection{模型五（Q5）：人类活动与入侵物种综合模型}
+
+\subsubsection{动态环境容纳量}
+
+模型五引入环境承载力的动态变化：
+\begin{align}
+    K_i(t) &= K_{i0} \cdot \psi(t) \cdot P_1(\delta_1) \cdot P_2(\delta_2), \quad i \in \{X, Y, Z\} \label{eq:dynamicK} \\
+    \psi(t) &= 1 + k \frac{t}{T} \quad (\text{禁渔修复函数}) \label{eq:restoration} \\
+    P_1(\delta_1) &= \exp(-\lambda_1 \delta_1), \quad P_2(\delta_2) = \exp(-\lambda_2 \delta_2) \quad (\text{污染压缩函数}) \label{eq:pollution}
+\end{align}
+其中$k=0.2$为情景设定的修复增益参数，用于表示禁渔和栖息地改善可能带来的环境容纳量提升，其取值通过情景比较和灵敏度分析考察影响；$\delta_1$和$\delta_2$分别为工业污染和微塑料污染强度，$\lambda_1=\lambda_2=1.5$为污染敏感系数。
+
+\subsubsection{四物种耦合系统}
+
+\begin{align}
+    \ddt{X} &= r_X X \left[1 - \left(\frac{X}{K_X(t)}\right)^{\theta_X}\right]
+              - \frac{\alpha_X X^2}{b_X^2 + X^2}Y - \gamma X Y^2 \label{eq:q5x} \\
+    \ddt{Y} &= r_Y Y \left[1 - \left(\frac{Y}{K_Y(t)}\right)^{\theta_Y}\right]
+              + \xi_Y \frac{\alpha_X X^2}{b_X^2 + X^2}Y \nonumber \\
+              &\quad - \frac{\alpha_Y Y^2}{b_Y^2 + Y^2} Z - c_{YW} Y W
+              - \left(\frac{\alpha_{WY} Y^2}{b_{WY}^2 + Y^2}\right)W - \mu Y \label{eq:q5y} \\
+    \ddt{Z} &= \sigma r_Z Z \left(\frac{Z}{A_Z} - 1\right) \left[1 - \left(\frac{Z}{K_Z(t)}\right)^{\theta_Z}\right] \nonumber \\
+              &\quad + \xi_Z \frac{\alpha_Y Y^2}{b_Y^2 + Y^2} Z \nonumber \\
+              &\quad - (d_Z + \lambda_3 \delta_1) Z \label{eq:q5z} \\
+    \ddt{W} &= r_W W \left[1 - \left(\frac{W}{K_W}\right)^{\theta_W}\right] \nonumber \\
+              &\quad + \left(\frac{\alpha_{WY} Y^2}{b_{WY}^2 + Y^2}\right)W - c_{YW} Y W \label{eq:q5w}
+\end{align}
+
+其中$\sigma$为综合行为修正因子，用于表示高营养级保护物种受航运干扰、栖息地破碎化、污染回避等因素影响后，有效恢复率低于理想内禀增长率；$\lambda_3\delta_1$为污染导致的附加死亡率。入侵种资源利用收益项与$W$成正比，因此当$W_0=0$时，$W(t)=0$为不变边界，符合无入侵情景设定。其中$Y\to W$资源利用项不严格限定为直接捕食，也可理解为入侵鱼类通过食物竞争、卵苗捕食和栖息地占据等途径对本土中级鱼类功能群造成的综合资源转移或压制效应。
+
+\subsubsection{四情景设计}
+
+\begin{table}[H]
+\centering
+\caption{模型五：四情景参数配置}
+\label{tab:q5scenarios}
+\begin{tabular}{cccccc}
+    \toprule[1.5pt]
+    情景 & 描述 & $\delta_1$（工业污染） & $\delta_2$（塑料污染） & 入侵$W_0$ & $\mu$ \\
+    \midrule[1pt]
+    情景1 & 禁渔基线（无污染、无入侵） & 0 & 0 & 0 & 0 \\
+    情景2 & 污染压力 & 0.6 & 0 & 0 & 0 \\
+    情景3 & 仅入侵物种 & 0 & 0 & 5.0 & 0 \\
+    情景4 & 复合压力（污染$+$入侵） & 0.6 & 0.2 & 5.0 & 0 \\
+    \bottomrule[1.5pt]
+\end{tabular}
+\end{table}
+
+\subsubsection{数值求解与结果}
+
+\begin{table}[H]
+\centering
+\caption{模型五：四情景终态对比（$t=30$年）}
+\label{tab:q5results}
+\begin{tabular}{p{2.2cm}cccc}
+    \toprule[1.5pt]
+    指标 & 情景1（基线） & 情景2（工业污染） & 情景3（入侵） & 情景4（复合） \\
+    \midrule[1pt]
+    $X$终值 & 76.0 & 47.0 & 92.0 & 40.0 \\
+    $Y$终值 & 123.0 & 50.0 & 104.0 & 19.0 \\
+    $Z$终值 & 3.28 & 0.41 & 3.06 & 0.27 \\
+    $W$终值 & 0 & 0 & 41.2 & 52.0 \\
+    $Z$是否穿越$A_Z$ & 是（约11年） & 否 & 是（约11年） & 否 \\
+    相对生态健康评分 & 0.844 & 0.733（$-13\%$） & 0.590（$-30\%$） & 0.380（$-55\%$） \\
+    \bottomrule[1.5pt]
+\end{tabular}
+\end{table}
+
+为比较不同情景下系统状态，本文构造模型内部相对生态健康评分$H$。该评分综合考虑本土功能群$X,Y,Z$的相对状态，并将入侵物种$W$作为惩罚项：
+\begin{equation}
+    H = \frac{1}{4}\left[
+        \frac{X}{K_X(t)}
+        + \frac{Y}{K_Y(t)}
+        + \min\left(\frac{Z}{2A_Z}, 1\right)
+        + \max\left(0, 1 - \frac{W}{K_W}\right)
+    \right].
+    \label{eq:H}
+\end{equation}
+其中$X/K_X(t)$与$Y/K_Y(t)$表示本土基础营养级和中级营养级相对于动态承载力的达成程度，$\min(Z/(2A_Z),1)$表示高营养级保护物种相对于Allee阈值两倍水平的恢复程度，$\max(0,1-W/K_W)$表示入侵物种占据造成的惩罚。各分项均为$t=30$年的终态取值。由于$X/K_X(t)$和$Y/K_Y(t)$未进行上限截断，该评分主要用于模型情景间的相对排序和降幅比较，不强制解释为严格概率或实际生态健康等级。
+
+\textbf{结果分析：}(1)~工业污染（$\delta_1=0.6$）使$Z$有效死亡率显著升高，$Z$无法穿越Allee阈值；(2)~入侵种$W$在本文参数设定下对$Y$的相对资源利用强度远高于$Z$对$Y$的相应强度，反映本文对入侵种较高增长潜力和竞争优势的情景设定；(3)~禁渔在恢复本土鱼类的同时也为入侵种提供了扩张机会；(4)~复合压力下相对生态健康评分降至基线情景的约45\%，表明单靠禁渔不足以修复受多重压力影响的生态系统，必须实施"禁渔保护$+$污染治理$+$入侵物种防控"三位一体策略。
+
+% ============================================================
+%  6. 模型评价与推广
+% ============================================================
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{A202602061_支撑材料/results/final_figures/q5_four_scenario_comparison.png}
+    \caption{四情景综合对比。(a) 标准化功能群总量；(b) 顶级捕食者$Z(t)$——情景2和情景4中$Z$未能穿越Allee阈值；(c) 情景4营养级结构；(d) 本土鱼类$Y$相对承载力恢复率。}
+    \label{fig:q5_scenarios}
+\end{figure}
+
+\section{模型评价与推广}
+
+\subsection{模型验证}
+
+\begin{table}[H]
+\centering
+\caption{模型结果与公开资料及生态学事实的趋势对应关系}
+\label{tab:validation}
+\begin{tabular}{p{4.5cm}p{4.5cm}p{5.5cm}}
+    \toprule[1.5pt]
+    公开资料或生态事实 & 模型对应结果 & 解释 \\
+    \midrule[1pt]
+    禁渔后鱼类资源和四大家鱼卵苗量总体呈恢复趋势 & $Y$在禁渔情景下明显增加 & 捕捞压力解除有利于中级鱼类恢复 \\
+    长江江豚等高营养级保护物种恢复速度较慢 & $Z$恢复滞后，穿越Allee阈值需较长时间（本文情景约十余年） & 低繁殖率、食物链滞后和低密度效应限制恢复 \\
+    中华鲟等珍稀物种自然繁殖仍面临严重困难 & Allee项在低密度下抑制$Z$自身增长 & 珍稀物种仅靠禁渔难以快速恢复 \\
+    部分水域浮游生物群落响应鱼类恢复而变化 & $X$受$Y$摄食压力影响下降或波动 & 体现营养级联机制 \\
+    富营养化或水质恶化可能改变生态系统状态 & 高$\gamma$情景下系统出现持续振荡 & 水环境恶化可能削弱系统稳定性 \\
+    外来鱼类可能改变群落结构和资源竞争关系 & 入侵情景下$W$扩张并压制本土功能群 & 入侵防控具有必要性 \\
+    污染与入侵等复合压力会削弱恢复效果 & 复合压力下生态健康评分明显下降 & 禁渔需与污染治理和入侵防控协同 \\
+    \bottomrule[1.5pt]
+\end{tabular}
+\end{table}
+
+\subsection{模型优势}
+
+\begin{enumerate}[itemsep=3pt, topsep=4pt]
+    \item \textbf{渐进式建模框架：}从双物种至四物种逐步扩展，每个模型聚焦特定生态机制（捕捞释放$\to$Allee恢复$\to$营养级联$\to$稳定性$\to$多压力源），逻辑链条清晰，便于分阶段验证。
+    \item \textbf{公开资料约束下的参数设定：}模型参数结合公开资料反映的恢复趋势和生态动力学典型量级设定。对于缺乏直接观测的参数，本文将其作为情景参数处理，并通过灵敏度分析和多情景比较评估影响，避免将单一参数解释为精确观测值。
+    \item \textbf{非线性生态机制的数学刻画：}Gilpin-Ayala增长、Holling-III型捕食、Allee效应等非线性机制使模型能够捕捉生态阈值风险和稳定性转换迹象，超越简单的线性外推。
+    \item \textbf{政策相关性与稳定性理论支撑：}四情景设计直接回应"禁渔是否足够"这一核心管理问题；Jacobian特征值分析和参数扫描为系统稳定性提供了数学判据。
+\end{enumerate}
+
+\subsection{模型局限性与数据缺口}
+
+本模型为机制型探索模型（mechanism-exploratory model），旨在通过非线性动力学框架理解禁渔后生态系统的定性行为与关键阈值，而非提供精确的定量预测。以下局限性应在解读具体数值时充分注意：
+
+\begin{enumerate}[itemsep=3pt, topsep=4pt]
+    \item \textbf{捕食参数（$\alpha_X, \alpha_Y, \alpha_{WY}, b_X, b_Y, b_{WY}$）缺少围隔实验直接标定。}当前取值基于Holling-III功能响应的典型范围，灵敏度分析显示其弹性低于增长率类参数；未来若有长江流域特定物种组合的围隔实验数据，可进一步精化。
+    \item \textbf{浑浊反馈系数（$\gamma=2\times10^{-6}$）基于河口SSC-浊度关系间接推导。}缺乏长江干流鱼类密度-悬浮物浓度的直接回归标定。FUI数据集（Wang et al. 2021）\citep{wang2021}覆盖2000--2018年，禁渔后遥感反演尚未完成；长江流域水质呈现"生态惯性"特征，湖泊生态系统恢复滞后于水质改善\citep{zhao2025}。在高浑浊参数区域可能出现Hopf型振荡，该临界区域需更精确的实测数据约束。
+    \item \textbf{入侵种竞争系数（$c_{YW}=0.001$）和污染参数（$\delta_1, \delta_2$）无法从分种密度和逐年污染物数据直接标定。}相关研究\citep{wan2025}记录了长江流域多种外来鱼类但缺乏分种生物量数据；$\delta_1=0.6$和$\delta_2=0.2$为无量纲情景参数，未与逐年污染物浓度建立直接换算关系。若未来有稳定同位素生态位重叠数据和微塑料系统监测数据，可定量约束上述参数。
+    \item \textbf{顶级捕食者$Z$为总括变量，且空间异质性未充分刻画。}$Z$不区分长江江豚、中华鲟等物种在生活史和受胁因素上的差异，仅用于表征高营养级保护物种恢复缓慢这一共同机制。模型使用集总参数代表全流域均值，三峡库区、中下游干流与通江湖泊间的生境差异需空间显式化进一步刻画。
+    \item \textbf{卵苗量监测数据需谨慎解读。}不同年份监测口径、断面条件和水文过程可能影响四大家鱼卵苗量变化。本文仅将相关公开资料作为恢复趋势背景，不直接用单一断面数据反推全流域功能群生物量。
+\end{enumerate}
+
+\subsection{不确定性处理策略}
+
+针对上述局限性，本模型采用三重策略管理不确定性：
+\begin{enumerate}[itemsep=3pt, topsep=4pt]
+    \item \textbf{单参数扰动灵敏度分析：}对主要不确定参数进行$\pm30\%$扰动，计算弹性系数$|E|=|\partial\ln(\text{output})/\partial\ln(p)|$，系统识别敏感参数（如$r_Y$弹性$\sim$0.8，$\gamma$弹性$\sim-0.001$），为后续数据采集提供优先级排序。
+    \item \textbf{多情景穷举：}Q4通过基准稳定情景、极端浑浊振荡情景和参数空间扫描覆盖稳定性变化范围，Q5设四种情景（基线/污染/入侵/复合），覆盖主要压力源组合，确保结论在不确定性下仍具参考价值。
+    \item \textbf{保守假设原则：}在数据不足时优先取保守值——如$\theta_Y=1.0$退化为Logistic（避免高估密度制约恢复力）、$\gamma$取正常水平下限（避免高估浑浊反馈强度）、$c_{YW}=0.001$取弱竞争假设（避免低估入侵种扩张潜力）。基于功能性状的恢复检测方法\citep{xia2024}可为未来模型校准提供比传统分类学指标更敏感的恢复度量。
+\end{enumerate}
+
+\subsection{模型推广}
+
+本研究的建模框架具有超越长江禁渔评估的普适性：
+
+\begin{enumerate}[itemsep=3pt, topsep=4pt]
+    \item \textbf{其他大河流域禁渔评估：}替换参数后，模型可应用于珠江、澜沧江（湄公河）、亚马孙河等流域的禁渔政策评估——营养级联、Allee效应、稳定性分析等核心机制在不同流域具有一般性。
+    \item \textbf{海洋与陆地生态系统修复：}修改$K(t)$动态函数后可用于评估海洋禁渔保护区（MPA）的恢复轨迹；将Holling-III替换为Beddington-DeAngelis型后可推广至陆地食物链修复评估。
+    \item \textbf{气候-生态耦合评估：}若将动态$K(t)$扩展为$K(t, \text{SST}, \text{CO}_2)$，可评估气候变化与渔业管理的交互效应，对于受暖化和酸化双重胁迫的长江中下游水域尤为紧迫。
+\end{enumerate}
+
+% ============================================================
+%  7. 结论与政策启示
+% ============================================================
+\section{结论与政策启示}
+
+本研究通过构建渐进式非线性ODE食物链模型（Q1--Q5），对长江十年禁渔的生态效应进行了机制型数值评估。主要结论如下：
+
+\begin{enumerate}[itemsep=3pt, topsep=4pt]
+    \item \textbf{禁渔能够促进中级鱼类功能群恢复，但顶级捕食者恢复明显滞后。}在设定参数下，捕捞压力解除后$Y$快速增加，与近年公开资料中鱼类资源回升趋势一致。顶级捕食者$Z$受低内禀增长率、食物链滞后和Allee效应影响，恢复呈现数十年尺度的滞后性。禁渔需长期坚持，并应与栖息地修复和珍稀物种保护协同推进。
+    \item \textbf{在基准参数下，禁渔后系统对应平衡点局部稳定，但极端扰动可能引发振荡或稳定性转换风险。}Jacobian特征值分析（$\max(\text{Re}(\lambda))=-0.3070<0$）和$\theta$全区间扫描表明基准参数下系统局部渐近稳定。然而高浑浊参数区域（$\gamma$增大约一个数量级以上）可能出现Hopf型振荡——与草海稳态转换案例具有定性相似性，警示水质恶化可能严重削弱禁渔收益。
+    \item \textbf{禁渔是生态系统恢复的必要条件而非充分条件。}复合压力下模型内部相对生态健康评分下降超过50\%，必须实施"禁渔保护$+$污染治理$+$入侵物种防控"三位一体策略。该结论的方向性判断稳健于参数不确定性，但具体降幅数值为模型假设条件下的推演结果。
+    \item \textbf{现有监测体系存在关键数据缺口。}捕食功能响应的围隔实验、禁渔后FUI/TSM遥感反演、入侵鱼类稳定同位素数据和珍稀物种的种群生存力分析——这四项数据是模型从"探索性"走向"预测性"的瓶颈所在。
+\end{enumerate}
+
+\subsection{对后续研究的建议}
+
+\begin{enumerate}[itemsep=3pt, topsep=4pt]
+    \item 开展长江干流代表性鱼类的围隔摄食实验，直接标定Holling-III功能响应参数
+    \item 基于Landsat 8/9和Sentinel-2遥感影像，反演禁渔后全流域FUI和TSM时空变化数据
+    \item 收集入侵鱼类的$\delta^{13}$C和$\delta^{15}$N稳定同位素数据，定量约束种间竞争系数；开展中华鲟和长江江豚的种群生存力分析（PVA），独立验证Allee阈值假设
+    \item 构建空间显式模型区分不同河段的基线条件，并将模型框架推广至珠江、澜沧江-湄公河等国际河流开展对比评估
+\end{enumerate}
+
+% ============================================================
+%  参考文献
+% ============================================================
+\begin{thebibliography}{99}
+
+\bibitem{mara2024}
+农业农村部长江流域渔政监督管理办公室. 2024年长江流域水生生物资源及生境状况公报[R]. 北京: 农业农村部, 2025.
+
+\bibitem{xiong2026}
+Xiong F, Li Z, Chen Y, et al. Fishing ban halts seven decades of biodiversity decline in the Yangtze River[J]. \textit{Science}, 2026, 391(6786): 719-723.
+
+\bibitem{luo2025}
+Luo Y, Xu Q, Wang S, et al. Assessing the stock recovery of \textit{Coilia nasus} in the Yangtze River--Poyang Lake waterway and adjacent waters, using the length-based Bayesian biomass method[J]. \textit{Frontiers in Marine Science}, 2025, 12: 1638854.
+
+\bibitem{yang2024}
+Yang T, Li D, Xu Q, et al. Effects of a fishing ban on the ecosystem stability and water quality of a plateau lake: a case study of Caohai Lake, China[J]. \textit{Water}, 2024, 16(5): 782.
+
+\bibitem{wang2021}
+Wang S, Li J, Zhang W, et al. A dataset of remote-sensed Forel-Ule Index for global inland waters during 2000--2018[J]. \textit{Scientific Data}, 2021, 8: 26.
+
+\bibitem{zhao2025}
+Zhao X, Zhang Y, Tang H, et al. Water quality improvements and ecological inertia: a basin-wide assessment of ecosystem recovery in the Yangtze River system (2005--2022)[J]. \textit{Ecological Indicators}, 2025, 176: 113700.
+
+\bibitem{wan2025}
+万朝阳, 方康, 董芳, 等. 长江流域外来鱼类现状与生态风险评估[J]. \textit{水产学报}, 2025, 49(8): 089306.
+
+\bibitem{xia2024}
+Xia Z, Wang Q, Brosse S, et al. Trait-based analyses reveal the recovery of riverine fish communities after a fishing ban[J]. \textit{Reviews in Fish Biology and Fisheries}, 2024, 35(1): 431-445.
+
+\end{thebibliography}
+
+\newpage
+
+% ============================================================
+%  附录
+% ============================================================
+
+% ============================================================
+%  附录A：主要参数表
+% ============================================================
+\newpage
+\section*{附录A：主要参数表}
+\addcontentsline{toc}{section}{附录A：主要参数表}
+
+全部42个主要参数的编号、符号、含义、取值、单位与来源详见支撑材料中的\texttt{PARAMETER\_REFERENCE}。
+
+表\ref{tab:fullparams}列出42个主要参数的基准值、使用模型和设定依据类型。A表示公开资料支持恢复方向或典型量级，B表示生态动力学模型中的常用参数范围或文献典型值，C表示情景假设参数，需通过灵敏度分析覆盖不确定性。该分类不表示参数的实测精度等级。
+
+\small
+\begin{longtable}{ccclcl}
+    \caption{主要参数汇总表}
+    \label{tab:fullparams} \\
+    \toprule[1.5pt]
+    分类 & 符号 & 基准值 & 单位 & 使用模型 & 依据类型 \\
+    \midrule[1pt]
+    \endfirsthead
+    \toprule[1.5pt]
+    分类 & 符号 & 基准值 & 单位 & 使用模型 & 依据类型 \\
+    \midrule[1pt]
+    \endhead
+    \bottomrule[1.5pt]
+    \endfoot
+    \bottomrule[1.5pt]
+    \endlastfoot
+    \multirow{4}{*}{$X$基础} & $r_X$    & 0.80  & $\text{yr}^{-1}$          & Q1, Q3, Q4, Q5 & B \\
+                            & $K_X$    & 120.0 & 标准化单位                & Q1, Q3, Q4, Q5 & B \\
+                            & $\theta_X$ & 1.2 & 无量纲                    & Q1, Q3, Q4, Q5 & C \\
+                            & $X_0$    & 200.0 & 标准化单位                & Q1, Q3, Q4, Q5 & B \\
+    \midrule
+    \multirow{4}{*}{$Y$基础} & $r_Y$    & 0.45  & $\text{yr}^{-1}$          & Q1--Q5 & B \\
+                            & $K_Y$    & 100.0 & 标准化单位                & Q1--Q5 & B \\
+                            & $\theta_Y$ & 1.0 & 无量纲                    & Q1--Q5 & C \\
+                            & $Y_0$    & 30.0  & 标准化单位                & Q1--Q5 & B \\
+    \midrule
+    \multirow{6}{*}{$Z$基础} & $r_Z$    & 0.04  & $\text{yr}^{-1}$          & Q2--Q5 & B \\
+                            & $K_Z$    & 10.0  & 标准化单位                & Q2--Q5 & B \\
+                            & $\theta_Z$ & 1.5 & 无量纲                    & Q2--Q5 & C \\
+                            & $Z_0$    & 1.8   & 标准化单位                & Q2--Q5 & C \\
+                            & $A_Z$    & 2.0   & 标准化单位                & Q2--Q5 & C \\
+                            & $d_Z$    & 0.02  & $\text{yr}^{-1}$          & Q2--Q5 & B \\
+    \midrule
+    \multirow{4}{*}{$W$基础} & $r_W$    & 0.28  & $\text{yr}^{-1}$          & Q5 & C \\
+                            & $K_W$    & 45.0  & 标准化单位                & Q5 & C \\
+                            & $\theta_W$ & 1.0 & 无量纲                    & Q5 & C \\
+                            & $W_0$    & 0/5.0 & 标准化单位                & Q5 & C \\
+    \midrule
+    \multirow{5}{*}{$X$-$Y$交互} & $\alpha_X$ & 0.35 & $\text{yr}^{-1}$       & Q1, Q3, Q4, Q5 & C \\
+                                & $b_X$    & 50.0  & 标准化单位               & Q1, Q3, Q4, Q5 & C \\
+                                & $\xi_Y$  & 0.12  & 无量纲                   & Q1, Q3, Q4, Q5 & B \\
+                                & $\gamma$ & $2\times10^{-6}$ & 见符号表    & Q1, Q3, Q4, Q5 & C \\
+                                & $\mu$    & 0/0.30 & $\text{yr}^{-1}$         & Q1, Q5 & B/C \\
+    \midrule
+    \multirow{3}{*}{$Y$-$Z$交互} & $\alpha_Y$ & 0.55 & $\text{yr}^{-1}$       & Q2--Q5 & C \\
+                                & $b_Y$    & 45.0  & 标准化单位               & Q2--Q5 & C \\
+                                & $\xi_Z$  & 0.08  & 无量纲                   & Q2--Q5 & B \\
+    \midrule
+    \multirow{3}{*}{$Y$-$W$交互} & $\alpha_{WY}$ & 0.08 & $\text{yr}^{-1}$     & Q5 & C \\
+                                & $b_{WY}$ & 10.0  & 标准化单位               & Q5 & C \\
+                                & $c_{YW}$ & 0.001 & 见符号表                & Q5 & C \\
+    \midrule
+    \multirow{5}{*}{环境}    & $k$      & 0.20  & 无量纲                    & Q5 & C \\
+                            & $\lambda_1$ & 1.5 & 无量纲                    & Q5 & C \\
+                            & $\lambda_2$ & 1.5 & 无量纲                    & Q5 & C \\
+                            & $\lambda_3$ & 0.06 & $\text{yr}^{-1}$          & Q5 & C \\
+                            & $\sigma$ & 0.80  & 无量纲                    & Q5 & C \\
+    \midrule
+    \multirow{6}{*}{Q3指标} & $R_0$    & 0.15  & 无量纲                    & Q3 & C \\
+                            & $R_{\text{sat}}$ & 0.90 & 无量纲                   & Q3 & C \\
+                            & $\lambda_R$ & 0.08 & $\text{yr}^{-1}$         & Q3 & C \\
+                            & $w_1$    & 0.45  & 无量纲                    & Q3 & C \\
+                            & $w_2$    & 0.30  & 无量纲                    & Q3 & C \\
+                            & $w_3$    & 0.25  & 无量纲                    & Q3 & C \\
+    \midrule
+    \multirow{2}{*}{Q5污染} & $\delta_1$ & 0/0.6 & 无量纲                   & Q5 & C \\
+                            & $\delta_2$ & 0/0.2 & 无量纲                   & Q5 & C \\
+    \bottomrule[1.5pt]
+\end{longtable}
+
+% ============================================================
+%  附录B：模型核心ODE系统Python源代码
+% ============================================================
+\newpage
+\section*{附录B：模型完整源代码}
+\addcontentsline{toc}{section}{附录B：模型完整源代码}
+
+以下列出五个模型的完整可运行Python源代码（含基础生态函数、参数系统、ODE数值求解、灵敏度分析和可视化绘图）。完整Notebook（含Markdown说明和交互输出）见支撑材料\texttt{code/}目录下的对应\texttt{.ipynb}文件。
+
+\subsection*{B.1 模型一（Q1）——双物种基线模型}
+\lstinputlisting[caption={模型一完整代码：X-Y双物种ODE系统、禁渔对比与灵敏度分析}]{A202602061_支撑材料/code/appendix_Q1.py}
+
+\subsection*{B.2 模型二（Q2）——Allee效应捕食者-猎物模型}
+\lstinputlisting[caption={模型二完整代码：Y-Z捕食者-猎物ODE系统与Allee穿越分析}]{A202602061_支撑材料/code/appendix_Q2.py}
+
+\subsection*{B.3 模型三（Q3）——三级食物链与恢复力}
+\lstinputlisting[caption={模型三完整代码：X-Y-Z三级食物链ODE系统与R(t)/V(t)指标}]{A202602061_支撑材料/code/appendix_Q3.py}
+
+\subsection*{B.4 模型四（Q4）——稳定性分析}
+\lstinputlisting[caption={模型四完整代码：Jacobian矩阵、平衡点搜索与分岔扫描}]{A202602061_支撑材料/code/appendix_Q4.py}
+
+\subsection*{B.5 模型五（Q5）——人类活动与入侵物种综合模型}
+\lstinputlisting[caption={模型五完整代码：四物种X-Y-Z-W ODE系统、动态K(t)与四情景对比}]{A202602061_支撑材料/code/appendix_Q5.py}
+
+\end{document}

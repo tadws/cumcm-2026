@@ -1,0 +1,32 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ind
+*.lof
+*.lot
+*.log
+*.out
+*.toc
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.synctex.gz
+*.xdv
+
+# Claude Code personal data
+.claude/
+
+
+# Python cache
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+*.pyo
